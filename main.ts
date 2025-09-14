@@ -112,7 +112,7 @@ class RecentFilesListView extends ItemView {
   }
 
   private render(): void {
-    const rootEl = createDiv({ cls: 'nav-folder mod-root' });
+    const rootEl = createDiv({ cls: 'nav-folder mod-root recent-files-view' });
     const searchContainer = rootEl.createDiv({ cls: 'recent-files-search-container' });
 
     this.searchInput = searchContainer.createEl('input', {
@@ -159,9 +159,6 @@ class RecentFilesListView extends ItemView {
       const navFileTitleContent = navFileTitle.createDiv({
         cls: 'tree-item-inner nav-file-title-content',
       });
-      const navFileTime = navFileTitle.createDiv({
-        cls: 'recent-files-time'
-      });
       const navFileTag = navFileTitle.createDiv({
         cls: 'nav-file-tag'
       });
@@ -175,7 +172,7 @@ class RecentFilesListView extends ItemView {
         : currentFile.basename;
 
       navFileTitleContent.setText(title);
-      navFileTime.setText(this.formatTimestamp(currentFile.mtime));
+      const timeEl = navFileTitleContent.createSpan({ cls: 'recent-files-time', text: this.formatTimestamp(currentFile.mtime) });
 
       const tFile = this.app.vault.getFileByPath(currentFile.path);
       const extension = tFile?.extension
@@ -275,9 +272,7 @@ class RecentFilesListView extends ItemView {
     const dd = date.getDate().toString().padStart(2, '0');
     const HH = date.getHours().toString().padStart(2, '0');
     const mm = date.getMinutes().toString().padStart(2, '0');
-    const ss = date.getSeconds().toString().padStart(2, '0');
-
-    return ` ${MM}-${dd} ${HH}:${mm}:${ss}`;
+    return `${MM}-${dd} ${HH}:${mm}`;
   }
 
   private readonly removeFile = async (file: FilePath): Promise<void> => {

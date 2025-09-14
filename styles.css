@@ -1,70 +1,83 @@
-.recent-files-file {
+.recent-files-view .recent-files-file {
   .tree-item-spacer {
     flex-grow: 1;
   }
 }
 
-.recent-files-title {
+.recent-files-view .recent-files-title {
   justify-content: flex-start;
-  align-items: unset;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.recent-files-file-delete {
+.recent-files-view .recent-files-file-delete {
   justify-content: right;
   display: none;
 }
 
-.recent-files-title:hover .recent-files-file-delete {
+.recent-files-view .recent-files-title:hover .recent-files-file-delete {
   display: flex;
   cursor: var(--cursor);
 }
 
-.recent-files-file-delete:hover {
+.recent-files-view .recent-files-file-delete:hover {
   color: var(--nav-item-color-hover);
 }
 
-.recent-files-donation {
+.recent-files-view .recent-files-donation {
   width: 70%;
   margin: 0 auto;
   text-align: center;
 }
 
-.recent-files-donate-button {
+.recent-files-view .recent-files-donate-button {
   margin: 10px;
 }
 
-.recent-files-search-container {
-  position: sticky;
+.recent-files-view .recent-files-search-container {
+  position: absolute;
   top: 0;
+  left: 0;
+  right: 0;
   background-color: var(--background-primary);
   padding: 5px 0;
   z-index: 1;
-  width: 100%;
 }
 
-.recent-files-search-input {
+.recent-files-view .recent-files-search-input {
   width: 80%;
   margin: 0 auto;
   display: block;
 }
 
-.nav-folder.mod-root {
+.recent-files-view .nav-folder.mod-root {
   position: relative;
   height: 100%;
 }
 
-.nav-folder-children {
-  height: calc(100% - 40px); /* Adjust based on search bar height */
+.recent-files-view .nav-folder-children {
+  padding-top: 45px; /* Height of the search container */
+  height: 100%;
   overflow-y: auto;
+  box-sizing: border-box;
 }
 
-.recent-files-time {
-  font-size: 0.8em;
+.recent-files-view .nav-file-title-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-files-view .recent-files-time {
+  font-size: 0.85em; /* smaller font size */
   color: var(--text-muted);
-  margin-top: 4px;
+  margin-left: 10px; /* space between title and time */
+  white-space: nowrap;
 }
 
-.nav-file-title-content {
-  flex-direction: column;
-  align-items: flex-start;
-}
+/* This is now part of the sticky container, no need for a separate rule. */

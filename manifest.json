@@ -1,16 +1,16 @@
 {
-  "id": "recent-files-obsidian",
-  "name": "Recent Files",
-  "version": "1.7.4",
-  "minAppVersion": "0.16.3",
+  "id": "obsidian-recent-files-plus",
+  "name": "Recent Files Plug",
+  "version": "1.0.0",
+  "minAppVersion": "0.0.1",
   "description": "List files by most recently opened",
-  "author": "Tony Grosinger",
-  "authorUrl": "https://grosinger.net",
+  "author": "xjl456852",
+  "authorUrl": "https://github.com/xjl456852",
   "isDesktopOnly": false,
   "fundingUrl": {
-    "Github Sponsor": "https://github.com/sponsors/tgrosinger",
-    "Buy me a Coffee": "https://buymeacoffee.com/tgrosinger",
-    "Paypal": "https://paypal.me/tgrosinger"
+    "Github Sponsor": "https://github.com/xjl456852",
+    "Buy me a Coffee": "https://github.com/xjl456852",
+    "Paypal": "https://github.com/xjl456852"
   },
-  "donation": "https://buymeacoffee.com/tgrosinger"
+  "donation": "https://github.com/xjl456852"
 }

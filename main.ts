@@ -215,8 +215,17 @@ class RecentFilesListView extends ItemView {
 
       navFileTitle.addEventListener('contextmenu', (event: MouseEvent) => {
         if (!currentFile?.path) return;
+        navFileTitle.addClass('is-active');
 
         const menu = new Menu();
+
+        const originalHide = menu.hide;
+        menu.hide = () => {
+          navFileTitle.removeClass('is-active');
+          originalHide.call(menu);
+          return menu;
+        };
+
         menu.addItem((item) =>
           item
             .setSection('action')
@@ -237,7 +246,7 @@ class RecentFilesListView extends ItemView {
       });
 
       navFileTitle.addEventListener('click', (event: MouseEvent) => {
-        if (!currentFile) return;
+        if (!currentFile || event.button !== 0) return;
 
         const newLeaf = Keymap.isModEvent(event);
         this.focusFile(currentFile, newLeaf);

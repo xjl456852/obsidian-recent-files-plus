@@ -3,7 +3,7 @@ on:
   push:
     tags: ["*"]
 env:
-  PLUGIN_NAME: recent-files-obsidian
+  PLUGIN_NAME: obsidian-recent-files-plus
 jobs:
   build:
     runs-on: ubuntu-latest

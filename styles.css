@@ -32,3 +32,39 @@
 .recent-files-donate-button {
   margin: 10px;
 }
+
+.recent-files-search-container {
+  position: sticky;
+  top: 0;
+  background-color: var(--background-primary);
+  padding: 5px 0;
+  z-index: 1;
+  width: 100%;
+}
+
+.recent-files-search-input {
+  width: 80%;
+  margin: 0 auto;
+  display: block;
+}
+
+.nav-folder.mod-root {
+  position: relative;
+  height: 100%;
+}
+
+.nav-folder-children {
+  height: calc(100% - 40px); /* Adjust based on search bar height */
+  overflow-y: auto;
+}
+
+.recent-files-time {
+  font-size: 0.8em;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.nav-file-title-content {
+  flex-direction: column;
+  align-items: flex-start;
+}

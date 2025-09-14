@@ -21,6 +21,7 @@ import { getApiSafe } from 'front-matter-plugin-api-provider';
 interface FilePath {
   path: string;
   basename: string;
+  mtime: number;
 }
 
 interface BookmarkedFile {
@@ -54,6 +55,9 @@ class RecentFilesListView extends ItemView {
   private readonly plugin: RecentFilesPlugin;
   private readonly data: RecentFilesData;
 
+  private searchInput: HTMLInputElement;
+  private childrenEl: HTMLElement;
+
   constructor(
     leaf: WorkspaceLeaf,
     plugin: RecentFilesPlugin,
@@ -66,7 +70,7 @@ class RecentFilesListView extends ItemView {
   }
 
   public async onOpen(): Promise<void> {
-    this.redraw();
+    this.render();
   }
 
   public getViewType(): string {
@@ -104,11 +108,32 @@ class RecentFilesListView extends ItemView {
   }
 
   public readonly redraw = (): void => {
-    const openFile = this.app.workspace.getActiveFile();
+    this.redrawFiles();
+  }
 
+  private render(): void {
     const rootEl = createDiv({ cls: 'nav-folder mod-root' });
-    const childrenEl = rootEl.createDiv({ cls: 'nav-folder-children' });
+    const searchContainer = rootEl.createDiv({ cls: 'recent-files-search-container' });
 
+    this.searchInput = searchContainer.createEl('input', {
+      type: 'text',
+      placeholder: 'Search recent files...',
+      cls: 'recent-files-search-input'
+    });
+
+    this.searchInput.addEventListener('input', () => {
+      this.redrawFiles();
+    });
+
+    this.childrenEl = rootEl.createDiv({ cls: 'nav-folder-children' });
+    this.contentEl.setChildrenInPlace([rootEl]);
+    this.redrawFiles();
+  }
+
+  private redrawFiles(): void {
+    const openFile = this.app.workspace.getActiveFile();
+    const childrenEl = this.childrenEl;
+    childrenEl.empty();
     // Add support for the Front Matter Title plugin (https://github.com/snezhig/obsidian-front-matter-title)
     // Get the plugin's safe API and check if the plugin is enabled.
     // If the plugin is not installed, this will not create an error.
@@ -119,7 +144,12 @@ class RecentFilesListView extends ItemView {
       ? frontMatterApi.getResolverFactory()?.createResolver('explorer')
       : null;
 
-    this.data.recentFiles.forEach((currentFile) => {
+    const filter = this.searchInput.value.toLowerCase();
+    const filteredFiles = this.data.recentFiles.filter(
+      (file) => file.basename.toLowerCase().includes(filter) || file.path.toLowerCase().includes(filter)
+    );
+
+    filteredFiles.forEach((currentFile) => {
       const navFile = childrenEl.createDiv({
         cls: 'tree-item nav-file recent-files-file',
       });
@@ -128,6 +158,9 @@ class RecentFilesListView extends ItemView {
       });
       const navFileTitleContent = navFileTitle.createDiv({
         cls: 'tree-item-inner nav-file-title-content',
+      });
+      const navFileTime = navFileTitle.createDiv({
+        cls: 'recent-files-time'
       });
       const navFileTag = navFileTitle.createDiv({
         cls: 'nav-file-tag'
@@ -142,6 +175,7 @@ class RecentFilesListView extends ItemView {
         : currentFile.basename;
 
       navFileTitleContent.setText(title);
+      navFileTime.setText(this.formatTimestamp(currentFile.mtime));
 
       const tFile = this.app.vault.getFileByPath(currentFile.path);
       const extension = tFile?.extension
@@ -176,7 +210,7 @@ class RecentFilesListView extends ItemView {
         this.app.workspace.trigger('hover-link', {
           event,
           source: RecentFilesListViewType,
-          hoverParent: rootEl,
+          hoverParent: this.contentEl,
           targetEl: navFile,
           linktext: currentFile.path,
         });
@@ -227,14 +261,24 @@ class RecentFilesListView extends ItemView {
       setIcon(navFileDelete, 'lucide-x');
       navFileDelete.addEventListener('click', async (event) => {
         event.stopPropagation();
-
         await this.removeFile(currentFile);
-        this.redraw();
+        this.redrawFiles();
       });
     });
+  }
 
-    this.contentEl.setChildrenInPlace([rootEl]);
-  };
+  private formatTimestamp(timestamp: number): string {
+    if (!timestamp) return '';
+    const date = new Date(timestamp);
+    const YYYY = date.getFullYear();
+    const MM = (date.getMonth() + 1).toString().padStart(2, '0');
+    const dd = date.getDate().toString().padStart(2, '0');
+    const HH = date.getHours().toString().padStart(2, '0');
+    const mm = date.getMinutes().toString().padStart(2, '0');
+    const ss = date.getSeconds().toString().padStart(2, '0');
+
+    return ` ${MM}-${dd} ${HH}:${mm}:${ss}`;
+  }
 
   private readonly removeFile = async (file: FilePath): Promise<void> => {
     this.data.recentFiles = this.data.recentFiles.filter(
@@ -256,8 +300,16 @@ class RecentFilesListView extends ItemView {
       .find((f) => f.path === file.path);
 
     if (targetFile) {
-      const leaf = this.app.workspace.getLeaf(newLeaf);
-      leaf.openFile(targetFile);
+      const existingLeaf = this.app.workspace.getLeavesOfType('markdown').find(leaf => {
+        const viewState = leaf.getViewState();
+        return viewState.state && viewState.state.file === targetFile.path;
+      });
+
+      if (existingLeaf) {
+        this.app.workspace.setActiveLeaf(existingLeaf);
+      } else {
+        this.app.workspace.getLeaf(true).openFile(targetFile);
+      }
     } else {
       new Notice('Cannot find a file with that name');
       this.data.recentFiles = this.data.recentFiles.filter(
@@ -490,10 +542,11 @@ export default class RecentFilesPlugin extends Plugin {
     );
     let needsSave = lengthBefore !== this.data.recentFiles.length;
 
-    if (this.shouldAddFile(file)) {
+    if (this.shouldAddFile({ path: file.path, basename: file.basename, mtime: 0 })) {
       this.data.recentFiles.unshift({
         basename: file.basename,
         path: file.path,
+        mtime: Date.now()
       });
       needsSave = true;
     }
@@ -686,8 +739,8 @@ const createDonateButton = (link: string, img: HTMLElement): HTMLElement => {
   return a;
 };
 
-const sweepIcon = ``;
+const sweepIcon = '';
 
-const buyMeACoffee = ``;
+const buyMeACoffee = '';
 
-const paypal = ``;
+const paypal = '';
